@@ -1,0 +1,92 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+name: Issue 1632 pre-PR validation
+
+on:
+  push:
+    branches:
+      - validation/1632-pre-pr-checks
+
+permissions:
+  contents: read
+
+concurrency:
+  group: issue-1632-pre-pr-validation
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate ${{ matrix.task }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - task: key-predicate-hfile
+            commit: cbd81c61a3c24ab30143d0dc9936b7f058f36f76
+          - task: meta-field-schema
+            commit: 0d7218fd80bcbb75e97b2e45c88b2677c6ec46e4
+          - task: estimator-file-group
+            commit: 04cc7650edc9e74cb5c2896f7bf94a25877e2830
+          - task: record-merge-strategy-config
+            commit: 885f26322268931ef21ae1559ad5d98eae420b90
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+    steps:
+      - name: Checkout exact refactoring commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.commit }}
+          persist-credentials: false
+      - name: Verify exact revision
+        run: test "$(git rev-parse HEAD)" = "${{ matrix.commit }}"
+      - name: Free unused SDK disk space on the hosted runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup
+          df -h /
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y protobuf-compiler clang libclang-dev
+      - name: Set up Python and uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "0.7.19"
+          python-version: "3.13"
+      - name: Verify pinned Rust toolchain
+        run: |
+          rustup show
+          rustc --version
+          cargo --version
+      - name: Build and type-check the Rust workspace
+        run: cargo check --workspace --all-targets --all-features
+      - name: Set up Python binding and test dependencies
+        run: |
+          make setup-venv
+          source .venv/bin/activate
+          make develop
+      - name: Verify clean formatting and run required checks
+        run: |
+          source .venv/bin/activate
+          make format
+          git diff --exit-code
+          make format check test
+          git diff --exit-code
