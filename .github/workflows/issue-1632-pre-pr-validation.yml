@@ -26,7 +26,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: issue-1632-pre-pr-validation
+  group: issue-1632-pre-pr-validation-estimator-retry
   cancel-in-progress: true
 
 jobs:
@@ -38,10 +38,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - task: 1667-key-predicate-rework
-            commit: 5b1815061a9c92158056274b3e8c29268d2bcd70
-          - task: 1669-estimator-rework
-            commit: 94ccd7fe2410ca2ffcb206828822e3609ca6adee
+          - task: 1669-estimator-rework-retry
+            commit: 4885d3b3a0e6fc5fd4c22ba4240d1341ded846cd
     env:
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
