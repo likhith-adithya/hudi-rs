@@ -38,14 +38,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - task: key-predicate-hfile
-            commit: cbd81c61a3c24ab30143d0dc9936b7f058f36f76
-          - task: meta-field-schema
-            commit: 0d7218fd80bcbb75e97b2e45c88b2677c6ec46e4
           - task: estimator-file-group
-            commit: 04cc7650edc9e74cb5c2896f7bf94a25877e2830
-          - task: record-merge-strategy-config
-            commit: 885f26322268931ef21ae1559ad5d98eae420b90
+            commit: e62c9d8e52602cf93cd1f396524390f57c36fb0a
     env:
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
