@@ -38,8 +38,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - task: estimator-file-group
-            commit: e62c9d8e52602cf93cd1f396524390f57c36fb0a
+          - task: 1667-key-predicate-rework
+            commit: 5b1815061a9c92158056274b3e8c29268d2bcd70
+          - task: 1669-estimator-rework
+            commit: 94ccd7fe2410ca2ffcb206828822e3609ca6adee
     env:
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
@@ -70,6 +72,8 @@ jobs:
           rustup show
           rustc --version
           cargo --version
+      - name: Check Rust formatting before compilation
+        run: cargo fmt --all -- --check
       - name: Build and type-check the Rust workspace
         run: cargo check --workspace --all-targets --all-features
       - name: Set up Python binding and test dependencies
